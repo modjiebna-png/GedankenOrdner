@@ -1,0 +1,9 @@
+# Eine Szene pro Zeile. Zeilen, die mit "#" beginnen, oder leere Zeilen werden ignoriert.
+# Kopiere diese Datei z.B. zu "video-001-scenes.txt" und trage deine eigenen Szenen ein.
+
+The character sits calmly at a desk, looking at a glowing brain-shaped lamp, curious expression
+The character walks through a foggy maze made of tangled thought-bubbles
+The character stands in front of a giant open book with pages turning by themselves
+The character holds a small glowing lightbulb, smiling, warm sunrise background
+The character is buried under a pile of sticky notes, looking overwhelmed
+The character calmly sorts the sticky notes into neat folders, relieved expression

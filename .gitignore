@@ -1,0 +1,6 @@
+# Content-Automatisierung: Secrets und generierte Dateien nie einchecken
+content-automation/.env
+content-automation/output/
+content-automation/__pycache__/
+content-automation/src/__pycache__/
+*.pyc
