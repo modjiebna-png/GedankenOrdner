@@ -43,7 +43,7 @@ CHARACTER_REFERENCE_PREPROCESSOR_ID = 133
 # ---------------------------------------------------------------------------
 # Modell-ID: In Leonardo AI unter "API Model IDs" bzw. im Modell-Katalog zu finden.
 # https://docs.leonardo.ai/docs/list-of-models
-LEONARDO_MODEL_ID = "e71a1c2f-4f80-4800-934f-2c68979d8cc8"  # Platzhalter, bitte pruefen/anpassen
+LEONARDO_MODEL_ID = "b24e16ff-06e3-43eb-8d33-4416c2d75876"  # Leonardo Lightning XL (Allround: Fotorealismus bis Illustration)
 
 # Fixer Seed sorgt fuer mehr Konsistenz zwischen den Szenen eines Videos.
 # 0 bis 2147483638 laut Leonardo-Doku. None = zufaelliger Seed pro Aufruf.
