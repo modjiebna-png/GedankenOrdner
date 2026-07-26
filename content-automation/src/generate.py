@@ -54,6 +54,14 @@ def main() -> None:
     video_dir = args.output_dir / args.video_name
     print(f"{len(scenes)} Szenen gefunden. Ziel-Ordner: {video_dir}")
 
+    character_reference_image_id = None
+    if config.USE_CHARACTER_REFERENCE:
+        print(f"Lade Charakter-Referenzbild hoch: {config.CHARACTER_REFERENCE_IMAGE_PATH}")
+        character_reference_image_id = client.upload_init_image(
+            config.CHARACTER_REFERENCE_IMAGE_PATH
+        )
+        print(f"Referenzbild hochgeladen (initImageId: {character_reference_image_id})")
+
     for scene_index, scene_description in enumerate(scenes, start=1):
         scene_label = f"scene_{scene_index:02d}"
         prompt = build_prompt(config.CHARACTER_STYLE_TEMPLATE, scene_description)
@@ -70,6 +78,9 @@ def main() -> None:
                 height=config.IMAGE_HEIGHT,
                 preset_style=config.PRESET_STYLE,
                 seed=config.FIXED_SEED,
+                character_reference_image_id=character_reference_image_id,
+                character_reference_strength=config.CHARACTER_REFERENCE_STRENGTH,
+                character_reference_preprocessor_id=config.CHARACTER_REFERENCE_PREPROCESSOR_ID,
             )
             print(f"[{scene_label}] Generierung gestartet (ID: {generation_id}). Warte auf Fertigstellung ...")
 

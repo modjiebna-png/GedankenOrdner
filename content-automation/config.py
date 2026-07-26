@@ -1,22 +1,42 @@
 """Zentrale Einstellungen für die Gedankenordner Bild-Automatisierung."""
 
+from pathlib import Path
+
 # ---------------------------------------------------------------------------
 # CHARAKTER- / STIL-TEMPLATE
 # ---------------------------------------------------------------------------
 # Dieser Text wird VOR JEDE Szenenbeschreibung gehaengt, damit die Hauptfigur
 # und der Bildstil in allen Szenen eines Videos gleich aussehen.
-#
-# Das hier ist erst ein Platzhalter - bitte gemeinsam anpassen:
-# 1. Aussehen der Figur (Form, Farben, typische Merkmale)
-# 2. Bildstil (z.B. "flat 2D animation", "soft gradients", bestimmte Farbpalette)
-# 3. Dinge, die IMMER vermieden werden sollen (z.B. Text im Bild, realistische Gesichter)
+# Beschreibung basiert auf den bisher geposteten "Gedankenordner"-Bildern.
 CHARACTER_STYLE_TEMPLATE = (
-    "A recurring animated main character for a science/psychology content channel, "
-    "flat 2D vector animation style, soft rounded shapes, warm minimal color palette, "
-    "no visible text in the image, no photorealistic faces, clean simple background. "
-    "Character: [HIER: feste Beschreibung der Figur eintragen, z.B. Farbe, Form, Kleidung]. "
-    "Style reference: [HIER: Stil-Stichworte eintragen]."
+    "A recurring cartoon main character: a bald man with a smooth, plain, "
+    "flesh-toned round head and no hair, extremely minimal flat facial features "
+    "(two small simple dot-like eyes, a small simple line mouth, no visible nose "
+    "or ears detail), always wearing black rounded sunglasses. He wears a "
+    "dusty light-blue button-up shirt with sleeves rolled to the forearms over "
+    "a plain white t-shirt, dark charcoal-grey trousers, and white low-top "
+    "sneakers. His body and face are drawn in a simplified, flat, smooth-shaded "
+    "minimal vector illustration style, in clear visual contrast to a highly "
+    "detailed, semi-realistic, painterly digital illustration background with "
+    "strong cinematic lighting (e.g. golden hour, dusk, warm sunsets, palm "
+    "trees, coastal cityscapes) and rich warm/cool color grading. No visible "
+    "text in the image, no photorealistic human faces for the main character."
 )
+
+# ---------------------------------------------------------------------------
+# CHARAKTER-REFERENZBILD (Leonardo "Character Reference")
+# ---------------------------------------------------------------------------
+# Zusaetzlich zum Text-Template kann Leonardo ein hochgeladenes Referenzbild
+# nutzen, um den Charakter noch konsistenter zu treffen (ControlNet
+# "Character Reference", preprocessorId 133). Empfohlen, wenn du schon
+# Bildmaterial deines Charakters hast - reduziert Wiederholungen/Credits.
+# https://docs.leonardo.ai/docs/generate-images-using-image-to-image-guidance
+USE_CHARACTER_REFERENCE = True
+CHARACTER_REFERENCE_IMAGE_PATH = Path(__file__).resolve().parent / "character_reference" / "reference.jpg"
+
+# "Low", "Mid" oder "High" - wie stark sich die Generierung am Referenzbild orientiert
+CHARACTER_REFERENCE_STRENGTH = "Mid"
+CHARACTER_REFERENCE_PREPROCESSOR_ID = 133
 
 # ---------------------------------------------------------------------------
 # LEONARDO AI - GENERIERUNGS-PARAMETER

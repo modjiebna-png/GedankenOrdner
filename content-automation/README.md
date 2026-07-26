@@ -39,12 +39,26 @@ cp .env.example .env
 Deinen Leonardo API Key findest du in deinem Leonardo-AI-Account unter
 API Access / API Keys.
 
-## Charakter-/Stil-Template anpassen
+## Charakter-/Stil-Template
 
-Öffne `config.py` und ersetze `CHARACTER_STYLE_TEMPLATE` durch die feste
-Beschreibung deiner Hauptfigur und deines Stils. Das ist der wichtigste
-Hebel für Konsistenz – je präziser hier (Farben, Form, Merkmale, was
-vermieden werden soll), desto weniger musst du später neu generieren.
+`CHARACTER_STYLE_TEMPLATE` in `config.py` beschreibt deinen bestehenden
+Charakter (kahler Kopf, Sonnenbrille, hellblaues Hemd, einfacher flacher
+Zeichenstil vor detailliertem, semi-realistischem Hintergrund) in Textform.
+Diese Beschreibung wird vor jede Szene gehängt.
+
+Zusätzlich nutzt das Skript Leonardos **Character Reference**-Funktion: Ein
+echtes Bild deines Charakters (`character_reference/reference.jpg`, liegt
+schon im Projekt) wird vor jeder Generierung hochgeladen und als
+Bild-Referenz mitgeschickt (`USE_CHARACTER_REFERENCE = True` in
+`config.py`). Das kombiniert Text-Beschreibung + echtes Referenzbild und
+sollte die Konsistenz deutlich verbessern.
+
+Wenn du ein anderes/neueres Referenzbild nutzen willst: einfach die Datei
+`character_reference/reference.jpg` ersetzen (gleicher Dateiname), oder
+`CHARACTER_REFERENCE_IMAGE_PATH` in `config.py` auf einen anderen Pfad
+setzen. Über `CHARACTER_REFERENCE_STRENGTH` (`Low` / `Mid` / `High`)
+steuerst du, wie stark sich die Generierung am Referenzbild orientiert –
+höher = treuer zum Referenzbild, aber ggf. weniger Variation in der Pose.
 
 Prüfe außerdem `LEONARDO_MODEL_ID` und `PRESET_STYLE` – die aktuelle Liste
 der Modelle findest du in der Leonardo-Doku ("List of Models"). Der Wert in
