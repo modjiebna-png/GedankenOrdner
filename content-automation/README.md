@@ -1,13 +1,18 @@
-# Gedankenordner – Content-Automatisierung (Schritt 1: Bild-Batch-Generierung)
+# Gedankenordner – Content-Automatisierung
 
-Dieses Skript automatisiert den zeitaufwendigsten Teil deines Workflows:
-pro Szene mehrere Bildvarianten bei Leonardo AI generieren, mit konsistentem
-Charakter/Stil, und automatisch in eine saubere Ordnerstruktur herunterladen.
+Automatisiert die zwei zeitaufwendigsten Teile deines Workflows:
 
-Bild-zu-Video (Grok) ist absichtlich noch NICHT enthalten – das kommt als
-optionaler zweiter Schritt, sobald Schritt 1 zuverlässig läuft.
+- **Schritt 1:** pro Szene mehrere Bildvarianten bei Leonardo AI generieren,
+  mit konsistentem Charakter/Stil, automatisch heruntergeladen.
+- **Schritt 2 (optional):** aus der von dir ausgewählten Bildvariante pro
+  Szene per Grok Imagine (xAI) einen kurzen Videoclip erzeugen – der Schritt,
+  den du bisher manuell auf grok.com gemacht hast.
 
-## Was das Skript tut
+Zwischen Schritt 1 und 2 schaust du dir die generierten Bildvarianten an und
+wählst bewusst eine pro Szene aus (siehe unten) – so werden keine
+Grok-Video-Credits für Bilder verschwendet, die dir nicht gefallen.
+
+## Was Schritt 1 (Bilder) tut
 
 1. Liest deine Szenenliste aus einer Textdatei (eine Szene pro Zeile).
 2. Baut pro Szene einen vollständigen Prompt: festes Charakter-/Stil-Template
@@ -30,14 +35,16 @@ source venv/bin/activate   # Windows: venv\Scripts\activate
 # 2. Benötigte Pakete installieren
 pip install -r requirements.txt
 
-# 3. .env-Datei aus der Vorlage erstellen und deinen echten API Key eintragen
+# 3. .env-Datei aus der Vorlage erstellen und deine echten API Keys eintragen
 cp .env.example .env
-# Dann .env in einem Texteditor öffnen und LEONARDO_API_KEY=... eintragen.
+# Dann .env in einem Texteditor öffnen und LEONARDO_API_KEY=... (und ggf.
+# XAI_API_KEY=... für Schritt 2) eintragen.
 # WICHTIG: Diese Datei wird nie committed (steht in .gitignore).
 ```
 
 Deinen Leonardo API Key findest du in deinem Leonardo-AI-Account unter
-API Access / API Keys.
+API Access / API Keys. Den xAI API Key (nur für Schritt 2 nötig) findest du
+in deinem xAI-Account unter API Keys.
 
 ## Charakter-/Stil-Template
 
@@ -95,19 +102,51 @@ output/
       ...
 ```
 
-Diese Ordnerstruktur kannst du direkt in CapCut importieren.
+Jetzt schaust du dir die Varianten pro Szene an und wählst die beste aus.
+
+## Schritt 2: Bild-zu-Video (optional)
+
+Trage in einer Auswahl-Datei ein, welche Variante pro Szene du gewählt hast
+(siehe `selection.example.txt` als Vorlage), z.B. `video-001-selection.txt`:
+
+```
+scene_01: video-001_scene_01_variant_02.jpg
+scene_02: video-001_scene_02_variant_01.jpg
+...
+```
+
+Dann starten:
+
+```bash
+python -m src.generate_videos --scenes mein-video-scenes.txt \
+    --selection video-001-selection.txt --video-name video-001
+```
+
+Ergebnis:
+
+```
+output/
+  video-001/
+    clips/
+      video-001_scene_01.mp4
+      video-001_scene_02.mp4
+      ...
+```
+
+Die Reihenfolge entspricht der Szenen-Reihenfolge – direkt in CapCut
+importieren und aneinanderreihen.
+
+Als Bewegungs-Prompt pro Clip wird die jeweilige Szenenbeschreibung aus
+deiner Szenendatei verwendet. Die Cliplänge steuerst du über
+`VIDEO_DURATION_SECONDS` in `config.py` (Standard: 8 Sekunden).
 
 ## Kosten im Blick behalten
 
-Jeder Aufruf verbraucht Leonardo-Credits proportional zu
-`NUM_IMAGES_PER_SCENE` (Standard: 4) mal Anzahl Szenen. Passe den Wert in
-`config.py` an, wenn du zunächst mit weniger Varianten testen willst.
-
-## Nächste Schritte (noch nicht umgesetzt)
-
-- **Bild-zu-Video (optional, Schritt 2):** Sobald die Bild-Konsistenz passt,
-  kann `src/leonardo_client.py` um den Endpoint
-  `POST /generations-motion-svd` erweitert werden, um aus dem ausgewählten
-  Bild pro Szene automatisch einen Clip zu erzeugen.
-- **Auswahl der besten Variante:** Aktuell lädst du alle Varianten herunter
-  und wählst manuell die beste pro Szene aus, bevor es nach CapCut geht.
+- **Schritt 1 (Bilder):** Jeder Aufruf verbraucht Leonardo-Credits
+  proportional zu `NUM_IMAGES_PER_SCENE` (Standard: 4) mal Anzahl Szenen.
+  Passe den Wert in `config.py` an, wenn du zunächst mit weniger Varianten
+  testen willst.
+- **Schritt 2 (Videos):** Grok Imagine berechnet pro generierter
+  Video-Sekunde – deutlich teurer pro Einheit als ein Bild. Deshalb erzeugt
+  `generate_videos.py` bewusst nur genau 1 Clip pro Szene (die von dir
+  ausgewählte Variante), kein Batch mit mehreren Video-Varianten.

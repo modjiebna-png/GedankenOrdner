@@ -64,3 +64,18 @@ POLL_INTERVAL_SECONDS = 5
 POLL_TIMEOUT_SECONDS = 300
 
 LEONARDO_API_BASE_URL = "https://cloud.leonardo.ai/api/rest/v1"
+
+# ---------------------------------------------------------------------------
+# xAI GROK IMAGINE - BILD-ZU-VIDEO (Schritt 2)
+# ---------------------------------------------------------------------------
+# Wandelt ein ausgewaehltes Bild pro Szene in einen kurzen Videoclip um -
+# der gleiche Schritt, den du bisher manuell auf grok.com gemacht hast.
+# https://docs.x.ai/developers/model-capabilities/video/image-to-video
+XAI_API_BASE_URL = "https://api.x.ai/v1"
+XAI_VIDEO_MODEL = "grok-imagine-video"  # ggf. gegen "grok-imagine-video-1.5-preview" pruefen/tauschen
+
+# Ziel-Laenge pro Clip in Sekunden (du hattest bisher 5-10s pro Szene)
+VIDEO_DURATION_SECONDS = 8
+
+VIDEO_POLL_INTERVAL_SECONDS = 10
+VIDEO_POLL_TIMEOUT_SECONDS = 600

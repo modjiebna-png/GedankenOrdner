@@ -1,0 +1,11 @@
+# Traegt pro Szene ein, welche Bildvariante aus Schritt 1 zu Video werden soll.
+# Format: scene_XX: dateiname (genau wie in output/<video-name>/scene_XX/ abgelegt)
+# Kopiere diese Datei z.B. zu "video-001-selection.txt" und passe die Dateinamen an,
+# nachdem du dir die generierten Bildvarianten angeschaut hast.
+
+scene_01: video-001_scene_01_variant_02.jpg
+scene_02: video-001_scene_02_variant_01.jpg
+scene_03: video-001_scene_03_variant_03.jpg
+scene_04: video-001_scene_04_variant_01.jpg
+scene_05: video-001_scene_05_variant_04.jpg
+scene_06: video-001_scene_06_variant_02.jpg
