@@ -1,9 +1,12 @@
 """Duenner Wrapper um die Leonardo AI REST-API.
 
-Deckt genau das ab, was fuer Schritt 1 (Bild-Batch-Generierung) noetig ist:
-- Generierung anfordern (POST /generations)
+Deckt Schritt 1 (Bild-Batch-Generierung) und Schritt 2 (Bild-zu-Video via
+Motion 2.0) ab - beides im selben Tool/Abo:
+- Bild-Generierung anfordern (POST /generations)
 - Status abfragen, bis die Bilder fertig sind (GET /generations/{id})
 - Fertige Bilder herunterladen
+- Bild-zu-Video anfordern (POST /generations-image-to-video)
+- Fertige Clips herunterladen
 
 Referenz: https://docs.leonardo.ai/reference
 """
@@ -154,11 +157,98 @@ class LeonardoClient:
             "immer noch nicht fertig."
         )
 
-    def download_image(self, url: str, destination: Path) -> None:
+    def download_file(self, url: str, destination: Path) -> None:
         destination.parent.mkdir(parents=True, exist_ok=True)
         response = self.session.get(url)
         self._raise_for_status(response)
         destination.write_bytes(response.content)
+
+    def create_image_to_video(
+        self,
+        image_id: str,
+        prompt: str,
+        resolution: str = "RESOLUTION_480",
+        frame_interpolation: bool = True,
+        prompt_enhance: bool = True,
+    ) -> str:
+        """Startet Motion 2.0 (Bild-zu-Video) fuer ein bereits generiertes Bild.
+
+        `image_id` ist die Bild-ID aus `wait_for_generation()` (NICHT die
+        generationId der Bild-Generierung selbst) - siehe Leonardo-Doku.
+        """
+        payload = {
+            "imageId": image_id,
+            "imageType": "GENERATED",
+            "prompt": prompt,
+            "resolution": resolution,
+            "frameInterpolation": frame_interpolation,
+            "promptEnhance": prompt_enhance,
+        }
+        response = self.session.post(
+            f"{self.base_url}/generations-image-to-video", json=payload
+        )
+        self._raise_for_status(response)
+
+        data = response.json()
+        generation_id = self._find_generation_id(data)
+        if generation_id is None:
+            raise LeonardoAPIError(
+                f"Unerwartete Antwort beim Starten der Bild-zu-Video-Generierung: {data}"
+            )
+        return generation_id
+
+    @staticmethod
+    def _find_generation_id(data: object) -> str | None:
+        """Sucht rekursiv nach einem 'generationId'-Feld in der Antwort.
+
+        Leonardo verschachtelt generationId je nach Endpoint unter
+        unterschiedlichen Wrapper-Keys (z.B. 'sdGenerationJob' bei Bildern).
+        Diese Suche macht den Code robust gegenueber dem genauen
+        Wrapper-Namen bei /generations-image-to-video.
+        """
+        if isinstance(data, dict):
+            if "generationId" in data:
+                return data["generationId"]
+            for value in data.values():
+                found = LeonardoClient._find_generation_id(value)
+                if found is not None:
+                    return found
+        return None
+
+    def wait_for_video_generation(
+        self,
+        generation_id: str,
+        poll_interval_seconds: int,
+        timeout_seconds: int,
+    ) -> str:
+        """Wartet, bis Motion 2.0 fertig ist, und gibt die Video-URL zurueck."""
+        elapsed = 0
+        while elapsed <= timeout_seconds:
+            response = self.session.get(f"{self.base_url}/generations/{generation_id}")
+            self._raise_for_status(response)
+            data = response.json()
+
+            generation = data.get("generations_by_pk", {})
+            status = generation.get("status")
+
+            if status == "FAILED":
+                raise LeonardoAPIError(
+                    f"Bild-zu-Video-Generierung {generation_id} ist fehlgeschlagen."
+                )
+
+            images = generation.get("generated_images", [])
+            if images:
+                video_url = images[0].get("motionMP4URL")
+                if video_url:
+                    return video_url
+
+            time.sleep(poll_interval_seconds)
+            elapsed += poll_interval_seconds
+
+        raise LeonardoAPIError(
+            f"Timeout: Bild-zu-Video-Generierung {generation_id} war nach "
+            f"{timeout_seconds}s immer noch nicht fertig."
+        )
 
     @staticmethod
     def _raise_for_status(response: requests.Response) -> None:

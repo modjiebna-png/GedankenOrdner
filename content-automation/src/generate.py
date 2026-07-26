@@ -8,6 +8,7 @@ Aufruf (aus dem Ordner content-automation/):
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -62,6 +63,8 @@ def main() -> None:
         )
         print(f"Referenzbild hochgeladen (initImageId: {character_reference_image_id})")
 
+    image_id_map: dict[str, str] = {}
+
     for scene_index, scene_description in enumerate(scenes, start=1):
         scene_label = f"scene_{scene_index:02d}"
         prompt = build_prompt(config.CHARACTER_STYLE_TEMPLATE, scene_description)
@@ -97,10 +100,25 @@ def main() -> None:
         for variant_index, image in enumerate(images, start=1):
             filename = f"{args.video_name}_{scene_label}_variant_{variant_index:02d}.jpg"
             destination = scene_dir / filename
-            client.download_image(image["url"], destination)
+            client.download_file(image["url"], destination)
+            image_id_map[filename] = image["id"]
             print(f"[{scene_label}] Gespeichert: {destination}")
 
+        _save_image_id_map(video_dir, image_id_map)
+
     print("\nFertig. Bilder pruefen und die passende Variante pro Szene fuer den naechsten Schritt (Bild-zu-Video) auswaehlen.")
+
+
+def _save_image_id_map(video_dir: Path, image_id_map: dict[str, str]) -> None:
+    """Speichert, welche Leonardo-Bild-ID zu welcher heruntergeladenen Datei gehoert.
+
+    Schritt 2 (Bild-zu-Video) braucht diese ID, um das Motion-2.0-Feature auf
+    genau das ausgewaehlte, bereits generierte Bild anzuwenden - ohne erneuten
+    Upload.
+    """
+    video_dir.mkdir(parents=True, exist_ok=True)
+    mapping_file = video_dir / "image_ids.json"
+    mapping_file.write_text(json.dumps(image_id_map, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

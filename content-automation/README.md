@@ -5,12 +5,18 @@ Automatisiert die zwei zeitaufwendigsten Teile deines Workflows:
 - **Schritt 1:** pro Szene mehrere Bildvarianten bei Leonardo AI generieren,
   mit konsistentem Charakter/Stil, automatisch heruntergeladen.
 - **Schritt 2 (optional):** aus der von dir ausgewählten Bildvariante pro
-  Szene per Grok Imagine (xAI) einen kurzen Videoclip erzeugen – der Schritt,
-  den du bisher manuell auf grok.com gemacht hast.
+  Szene per Leonardos eigenem **Motion 2.0**-Feature einen kurzen Videoclip
+  erzeugen – alles im selben Tool/Abo, kein zusätzlicher Account (z.B. Grok)
+  nötig.
 
 Zwischen Schritt 1 und 2 schaust du dir die generierten Bildvarianten an und
 wählst bewusst eine pro Szene aus (siehe unten) – so werden keine
-Grok-Video-Credits für Bilder verschwendet, die dir nicht gefallen.
+Video-Credits für Bilder verschwendet, die dir nicht gefallen.
+
+**Szenen musst du dir nicht selbst ausdenken/aufschreiben:** Beschreib mir
+im Chat einfach kurz deine Videoidee (Thema, ungefähre Anzahl Szenen), dann
+schreibe ich dir die einzelne Szenenliste und starte die beiden Schritte für
+dich – dafür braucht es kein drittes Tool oder Abo, das mache ich direkt.
 
 ## Was Schritt 1 (Bilder) tut
 
@@ -35,16 +41,14 @@ source venv/bin/activate   # Windows: venv\Scripts\activate
 # 2. Benötigte Pakete installieren
 pip install -r requirements.txt
 
-# 3. .env-Datei aus der Vorlage erstellen und deine echten API Keys eintragen
+# 3. .env-Datei aus der Vorlage erstellen und deinen echten API Key eintragen
 cp .env.example .env
-# Dann .env in einem Texteditor öffnen und LEONARDO_API_KEY=... (und ggf.
-# XAI_API_KEY=... für Schritt 2) eintragen.
+# Dann .env in einem Texteditor öffnen und LEONARDO_API_KEY=... eintragen.
 # WICHTIG: Diese Datei wird nie committed (steht in .gitignore).
 ```
 
 Deinen Leonardo API Key findest du in deinem Leonardo-AI-Account unter
-API Access / API Keys. Den xAI API Key (nur für Schritt 2 nötig) findest du
-in deinem xAI-Account unter API Keys.
+API Access / API Keys. Er reicht für beide Schritte (Bilder und Videos) aus.
 
 ## Charakter-/Stil-Template
 
@@ -137,8 +141,15 @@ Die Reihenfolge entspricht der Szenen-Reihenfolge – direkt in CapCut
 importieren und aneinanderreihen.
 
 Als Bewegungs-Prompt pro Clip wird die jeweilige Szenenbeschreibung aus
-deiner Szenendatei verwendet. Die Cliplänge steuerst du über
-`VIDEO_DURATION_SECONDS` in `config.py` (Standard: 8 Sekunden).
+deiner Szenendatei verwendet. Die Cliplänge ist bei Motion 2.0 nicht frei
+einstellbar (typischerweise ~5 Sekunden) – anders als du es von Grok gewohnt
+warst. Für längere Szenen: Clip in CapCut verlängern/loopen. Auflösung
+steuerst du über `VIDEO_RESOLUTION` in `config.py`.
+
+**Wichtig:** Schritt 2 braucht die Datei `output/<video-name>/image_ids.json`,
+die Schritt 1 automatisch anlegt (verknüpft Dateiname mit Leonardos interner
+Bild-ID). Deshalb muss Schritt 1 für dieses Video zuerst gelaufen sein, und
+die Bilddateien dürfen nicht umbenannt werden.
 
 ## Kosten im Blick behalten
 
@@ -146,7 +157,7 @@ deiner Szenendatei verwendet. Die Cliplänge steuerst du über
   proportional zu `NUM_IMAGES_PER_SCENE` (Standard: 4) mal Anzahl Szenen.
   Passe den Wert in `config.py` an, wenn du zunächst mit weniger Varianten
   testen willst.
-- **Schritt 2 (Videos):** Grok Imagine berechnet pro generierter
-  Video-Sekunde – deutlich teurer pro Einheit als ein Bild. Deshalb erzeugt
-  `generate_videos.py` bewusst nur genau 1 Clip pro Szene (die von dir
-  ausgewählte Variante), kein Batch mit mehreren Video-Varianten.
+- **Schritt 2 (Videos):** Videos kosten pro Clip mehr Credits als ein
+  einzelnes Bild. Deshalb erzeugt `generate_videos.py` bewusst nur genau
+  1 Clip pro Szene (die von dir ausgewählte Variante), kein Batch mit
+  mehreren Video-Varianten.

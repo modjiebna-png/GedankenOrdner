@@ -1,6 +1,5 @@
 """Schritt 2: erzeugt aus den pro Szene ausgewaehlten Bildern kurze Videoclips
-via xAI Grok Imagine (Bild-zu-Video) - der Vorgang, der bisher manuell auf
-grok.com gemacht wurde.
+via Leonardo Motion 2.0 (Bild-zu-Video) - alles im selben Tool/Abo wie Schritt 1.
 
 Voraussetzung: Schritt 1 (src/generate.py) wurde bereits ausgefuehrt und du
 hast pro Szene eine Bildvariante ausgewaehlt (siehe selection.example.txt).
@@ -13,6 +12,7 @@ Aufruf (aus dem Ordner content-automation/):
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -21,8 +21,8 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import config
+from src.leonardo_client import LeonardoClient, LeonardoAPIError
 from src.prompt_builder import load_scenes, load_selection
-from src.xai_video_client import XaiVideoClient, XaiAPIError
 
 
 def parse_args() -> argparse.Namespace:
@@ -54,18 +54,29 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _load_image_id_map(video_dir: Path) -> dict[str, str]:
+    mapping_file = video_dir / "image_ids.json"
+    if not mapping_file.exists():
+        raise FileNotFoundError(
+            f"{mapping_file} nicht gefunden. Wurde Schritt 1 (src/generate.py) "
+            "fuer dieses Video schon ausgefuehrt?"
+        )
+    return json.loads(mapping_file.read_text(encoding="utf-8"))
+
+
 def main() -> None:
     load_dotenv()
     args = parse_args()
 
-    api_key = os.environ.get("XAI_API_KEY", "")
-    client = XaiVideoClient(api_key=api_key, base_url=config.XAI_API_BASE_URL)
+    api_key = os.environ.get("LEONARDO_API_KEY", "")
+    client = LeonardoClient(api_key=api_key, base_url=config.LEONARDO_API_BASE_URL)
 
     scenes = load_scenes(args.scenes)
     selection = load_selection(args.selection)
 
     video_dir = args.output_dir / args.video_name
     clips_dir = video_dir / "clips"
+    image_id_map = _load_image_id_map(video_dir)
 
     for scene_index, scene_description in enumerate(scenes, start=1):
         scene_label = f"scene_{scene_index:02d}"
@@ -74,29 +85,39 @@ def main() -> None:
             print(f"[{scene_label}] Keine Auswahl gefunden, ueberspringe.", file=sys.stderr)
             continue
 
-        image_path = video_dir / scene_label / selection[scene_label]
+        filename = selection[scene_label]
+        image_id = image_id_map.get(filename)
+        if image_id is None:
+            print(
+                f"[{scene_label}] FEHLER: Keine Leonardo-Bild-ID fuer '{filename}' gefunden "
+                "(image_ids.json aus Schritt 1 pruefen).",
+                file=sys.stderr,
+            )
+            continue
+
         clip_path = clips_dir / f"{args.video_name}_{scene_label}.mp4"
 
-        print(f"\n[{scene_label}] Bild: {image_path.name}")
-        print(f"[{scene_label}] Starte Bild-zu-Video ({config.VIDEO_DURATION_SECONDS}s) ...")
+        print(f"\n[{scene_label}] Bild: {filename}")
+        print(f"[{scene_label}] Starte Bild-zu-Video (Motion 2.0) ...")
 
         try:
-            request_id = client.create_video_from_image(
-                image_path=image_path,
-                model=config.XAI_VIDEO_MODEL,
+            generation_id = client.create_image_to_video(
+                image_id=image_id,
                 prompt=scene_description,
-                duration_seconds=config.VIDEO_DURATION_SECONDS,
+                resolution=config.VIDEO_RESOLUTION,
+                frame_interpolation=config.VIDEO_FRAME_INTERPOLATION,
+                prompt_enhance=config.VIDEO_PROMPT_ENHANCE,
             )
-            print(f"[{scene_label}] Generierung gestartet (ID: {request_id}). Warte auf Fertigstellung ...")
+            print(f"[{scene_label}] Generierung gestartet (ID: {generation_id}). Warte auf Fertigstellung ...")
 
-            video_url = client.wait_for_video(
-                request_id,
+            video_url = client.wait_for_video_generation(
+                generation_id,
                 poll_interval_seconds=config.VIDEO_POLL_INTERVAL_SECONDS,
                 timeout_seconds=config.VIDEO_POLL_TIMEOUT_SECONDS,
             )
-            client.download_video(video_url, clip_path)
+            client.download_file(video_url, clip_path)
             print(f"[{scene_label}] Gespeichert: {clip_path}")
-        except XaiAPIError as error:
+        except LeonardoAPIError as error:
             print(f"[{scene_label}] FEHLER: {error}", file=sys.stderr)
             continue
 
